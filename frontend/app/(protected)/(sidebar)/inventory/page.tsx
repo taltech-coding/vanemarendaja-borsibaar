@@ -13,21 +13,6 @@ import {
   ListPlus,
   Trash,
 } from "lucide-react";
-
-interface InventoryTransactionResponseDto {
-  id: number;
-  inventoryId: number;
-  transactionType: string;
-  quantityChange: number;
-  quantityBefore: number;
-  quantityAfter: number;
-  referenceId?: string;
-  notes?: string;
-  createdBy: string;
-  createdByName?: string;
-  createdByEmail?: string;
-  createdAt: string;
-}
 import {
   Select,
   SelectContent,
@@ -45,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { InventoryTransactionResponseDto } from "./interfaces";
 
 export const dynamic = "force-dynamic";
 
