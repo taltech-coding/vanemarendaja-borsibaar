@@ -11,6 +11,6 @@ public record BarStationRequestDto(
         @NotBlank(message = "Station name is required")String name,
         @Size(max = 1000, message = "Description must not exceed 1000 characters")String description,
         @NotNull Boolean isActive,
-    List<UUID> userIds
+    List<UUID> userIds // TODO: Decide if userIds must be non-empty
 ) {
 }
