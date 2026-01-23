@@ -6,6 +6,7 @@ import com.borsibaar.entity.Product;
 import com.borsibaar.repository.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -19,6 +20,9 @@ public class PriceCorrectionJob {
     private final InventoryTransactionRepository inventoryTransactionRepository;
     private final ProductRepository productRepository;
 
+    @Value("${price.correction.enabled:true}")
+    private boolean enabled;
+
     public PriceCorrectionJob(InventoryRepository inventoryRepository,
             InventoryTransactionRepository inventoryTransactionRepository,
             ProductRepository productRepository) {
@@ -27,8 +31,12 @@ public class PriceCorrectionJob {
         this.productRepository = productRepository;
     }
 
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron="${price.correction.cron}")
     public void adjustPrices() {
+        if (!enabled) {
+            return;
+        }
+
         System.out.println("Running price reduction job");
         List<Product> inactiveProducts = productRepository.findByActiveOrgAndInactiveSalesLastMinute();
 
