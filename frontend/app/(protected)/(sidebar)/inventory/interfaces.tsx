@@ -26,3 +26,9 @@ export interface InventoryResponseDto {
   maxPrice: number;
   updatedAt: string;
 }
+
+export interface Category {
+  id: number;
+  name: string;
+  dynamicPricing: boolean;
+}
