@@ -1,5 +1,6 @@
 package com.borsibaar.jobs;
 
+import com.borsibaar.config.PriceCorrectionProperties;
 import com.borsibaar.entity.Inventory;
 import com.borsibaar.entity.InventoryTransaction;
 import com.borsibaar.entity.Product;
@@ -19,21 +20,21 @@ public class PriceCorrectionJob {
     private final InventoryRepository inventoryRepository;
     private final InventoryTransactionRepository inventoryTransactionRepository;
     private final ProductRepository productRepository;
-
-    @Value("${price.correction.enabled:true}")
-    private boolean enabled;
+    private final PriceCorrectionProperties properties;
 
     public PriceCorrectionJob(InventoryRepository inventoryRepository,
             InventoryTransactionRepository inventoryTransactionRepository,
-            ProductRepository productRepository) {
+            ProductRepository productRepository, PriceCorrectionProperties properties) {
         this.inventoryRepository = inventoryRepository;
         this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.productRepository = productRepository;
+        this.properties = properties;
     }
 
     @Scheduled(cron="${price.correction.cron}")
     public void adjustPrices() {
-        if (!enabled) {
+        if (!properties.isEnabled()) {
+            System.out.println("Disabled price correction job");
             return;
         }
 
