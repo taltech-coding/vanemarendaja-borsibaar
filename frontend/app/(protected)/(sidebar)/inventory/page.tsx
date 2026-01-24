@@ -33,7 +33,8 @@ import { Button } from "@/components/ui/button";
 import {
   Category,
   InventoryResponseDto,
-  InventoryTransactionResponseDto
+  InventoryTransactionResponseDto,
+  ProductForm
 } from "./interfaces";
 
 export const dynamic = "force-dynamic";
@@ -46,20 +47,16 @@ export default function Inventory() {
   const [selectedProduct, setSelectedProduct] = useState<InventoryResponseDto | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
 
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState<string | null>(null);
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showRemoveModal, setShowRemoveModal] = useState(false);
-  const [showAdjustModal, setShowAdjustModal] = useState(false);
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [loadingHistory, setLoadingHistory] = useState(false);
-  const [showCreateProductModal, setShowCreateProductModal] = useState(false);
-  const [showDeleteProductModal, setShowDeleteProductModal] = useState(false);
-  const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
+  const [productForm, setProductForm] = useState<ProductForm>({
+    name: "",
+    description: "",
+    categoryId: "",
+    currentPrice: "",
+    minPrice: "",
+    maxPrice: "",
+    initialQuantity: "",
+    notes: "",
+  });
 
   const [formData, setFormData] = useState({
     quantity: "",
@@ -72,16 +69,20 @@ export default function Inventory() {
     dynamicPricing: true,
   });
 
-  const [productForm, setProductForm] = useState({
-    name: "",
-    description: "",
-    categoryId: "",
-    currentPrice: "",
-    minPrice: "",
-    maxPrice: "",
-    initialQuantity: "",
-    notes: "",
-  });
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState<string | null>(null);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showRemoveModal, setShowRemoveModal] = useState(false);
+  const [showAdjustModal, setShowAdjustModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [showCreateProductModal, setShowCreateProductModal] = useState(false);
+  const [showDeleteProductModal, setShowDeleteProductModal] = useState(false);
+  const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
 
   useEffect(() => {
     fetchInventory();

@@ -32,3 +32,14 @@ export interface Category {
   name: string;
   dynamicPricing: boolean;
 }
+
+export interface ProductForm {
+  name: string;
+  description: string;
+  categoryId: string;
+  currentPrice: string;
+  minPrice: string;
+  maxPrice: string;
+  initialQuantity: string;
+  notes: string;
+}
