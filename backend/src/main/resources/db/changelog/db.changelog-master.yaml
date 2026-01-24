@@ -730,7 +730,7 @@ databaseChangeLog:
         - sql:
             sql: >
               INSERT INTO inventory (organization_id, product_id, quantity)
-              SELECT 2, p.id, 200 FROM products p WHERE p.organization_id = 2 AND p.name = 'Red Bull Suhkruvaba';
+              SELECT 2, p.id, 200 FROM products p WHERE p.organization_id = 2 AND p.name = 'Red Bull suhkruvaba';
         - sql:
             sql: >
               INSERT INTO inventory (organization_id, product_id, quantity)
