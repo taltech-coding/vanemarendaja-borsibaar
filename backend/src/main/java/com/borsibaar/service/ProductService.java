@@ -6,6 +6,7 @@ import com.borsibaar.entity.Category;
 import com.borsibaar.entity.Inventory;
 import com.borsibaar.entity.InventoryTransaction;
 import com.borsibaar.entity.Product;
+import com.borsibaar.exception.BadRequestException;
 import com.borsibaar.mapper.ProductMapper;
 import com.borsibaar.repository.CategoryRepository;
 import com.borsibaar.repository.InventoryRepository;
@@ -59,6 +60,8 @@ public class ProductService {
                     HttpStatus.CONFLICT, "Product with name '" + normalizedName + "' already exists");
         }
 
+        validatePrices(request);
+
         Product saved = productRepository.save(entity);
 
         // Automatically create inventory record with 0 quantity
@@ -74,6 +77,24 @@ public class ProductService {
                 base.maxPrice(),
                 base.categoryId(),
                 cat.getName());
+    }
+
+    private void validatePrices(ProductRequestDto request) {
+        BigDecimal minPrice = request.minPrice();
+        BigDecimal current = request.currentPrice();
+        BigDecimal maxPrice = request.maxPrice();
+
+        if (minPrice.compareTo(maxPrice) >= 0) {
+            throw new BadRequestException("Minimum price must be lower than maximum price");
+        }
+
+        if (current.compareTo(minPrice) < 0 || current.compareTo(maxPrice) > 0) {
+            throw new BadRequestException("Fixed price must fall within the minimum and maximum price range");
+        }
+
+        if (maxPrice.compareTo(current) <= 0) {
+            throw new BadRequestException("Maximum price must be higher than the current price");
+        }
     }
 
     private void createInitialInventory(Product product, Long organizationId) {
