@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Category,
+  CategoryForm,
   InventoryResponseDto,
   InventoryTransactionResponseDto,
   ProductForm
@@ -58,15 +59,15 @@ export default function Inventory() {
     notes: "",
   });
 
+  const [categoryForm, setCategoryForm] = useState<CategoryForm>({
+    name: "",
+    dynamicPricing: true,
+  });
+
   const [formData, setFormData] = useState({
     quantity: "",
     notes: "",
     referenceId: "",
-  });
-
-  const [categoryForm, setCategoryForm] = useState({
-    name: "",
-    dynamicPricing: true,
   });
 
   const [searchTerm, setSearchTerm] = useState("");

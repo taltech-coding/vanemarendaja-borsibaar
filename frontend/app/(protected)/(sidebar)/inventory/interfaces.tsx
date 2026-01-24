@@ -43,3 +43,8 @@ export interface ProductForm {
   initialQuantity: string;
   notes: string;
 }
+
+export interface CategoryForm {
+  name: string;
+  dynamicPricing: boolean;
+}
