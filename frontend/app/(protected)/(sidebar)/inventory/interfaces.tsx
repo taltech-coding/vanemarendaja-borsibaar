@@ -48,3 +48,9 @@ export interface CategoryForm {
   name: string;
   dynamicPricing: boolean;
 }
+
+export interface FormData {
+  quantity: string;
+  notes: string;
+  referenceId: string;
+}

@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import {
   Category,
   CategoryForm,
+  FormData,
   InventoryResponseDto,
   InventoryTransactionResponseDto,
   ProductForm
@@ -64,7 +65,7 @@ export default function Inventory() {
     dynamicPricing: true,
   });
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     quantity: "",
     notes: "",
     referenceId: "",
