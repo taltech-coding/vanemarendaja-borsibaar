@@ -102,7 +102,7 @@ SPRING_DATASOURCE_PASSWORD=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-JWT_SECRET="" # openssl rand -base64 32
+JWT_SECRET="" # Generate: openssl rand -base64 32 (Run this command to get secure 256-bit key)
 ```
 
 ## Sample Spring configuration (application.properties)
