@@ -567,7 +567,7 @@ databaseChangeLog:
         - sql:
             sql: >
               INSERT INTO products (organization_id, category_id, name, description, base_price, min_price, max_price)
-              SELECT 2, c.id, ' (rum + cola)', 'Rumm koolaga', 5.00, 4.50, 7.50
+              SELECT 2, c.id, 'Džunglikuningas (rum + cola)', 'Rumm koolaga', 5.00, 4.50, 7.50
               FROM categories c WHERE c.organization_id = 2 AND c.name = 'Kokteilid';
 
         # Tooted – Alkovaba (ilma alkoholita kokteilid, karastusjoogid, mahlad, 0% longero)
@@ -594,7 +594,7 @@ databaseChangeLog:
         - sql:
             sql: >
               INSERT INTO products (organization_id, category_id, name, description, base_price, min_price, max_price)
-              SELECT 2, c.id, 'Red Bull suhkruvaba', 'Energeetiline jook (suhkruvaba)', 4.00, NULL, NULL
+              SELECT 2, c.id, 'Red Bull Suhkruvaba', 'Energeetiline jook (suhkruvaba)', 4.00, NULL, NULL
               FROM categories c WHERE c.organization_id = 2 AND c.name = 'Alkovaba';
         - sql:
             sql: >
