@@ -18,7 +18,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       {!isPOSIDPage && <AppSidebar />}
-        <main className="w-full">
+        <main className="w-full overflow-x-hidden">
             {!isPOSIDPage && <SidebarTrigger className="ml-4 mt-4" />}
             {children}
         </main>
