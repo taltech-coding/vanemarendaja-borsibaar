@@ -13,36 +13,6 @@ import {
   ListPlus,
   Trash,
 } from "lucide-react";
-
-interface InventoryTransactionResponseDto {
-  id: number;
-  inventoryId: number;
-  transactionType: string;
-  quantityChange: number;
-  quantityBefore: number;
-  quantityAfter: number;
-  referenceId?: string;
-  notes?: string;
-  createdBy: string;
-  createdByName?: string;
-  createdByEmail?: string;
-  createdAt: string;
-}
-
-interface InventoryResponseDto {
-  id: number;
-  organizationId: number;
-  productId: number;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-  description: string;
-  basePrice: number;
-  minPrice: number;
-  maxPrice: number;
-  updatedAt: string;
-}
-
 import {
   Select,
   SelectContent,
@@ -60,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import {CategoryResponseDto, InventoryResponseDto, InventoryTransactionResponseDto, ProductResponseDto} from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +43,7 @@ export default function Inventory() {
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [showAdjustModal, setShowAdjustModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState<ProductResponseDto | null>(null);
   const [transactionHistory, setTransactionHistory] = useState<
     InventoryTransactionResponseDto[]
   >([]);
@@ -84,7 +55,7 @@ export default function Inventory() {
   });
   const [showCreateProductModal, setShowCreateProductModal] = useState(false);
   const [showDeleteProductModal, setShowDeleteProductModal] = useState(false);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState<CategoryResponseDto[]>([]);
   const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
   const [categoryForm, setCategoryForm] = useState({
     name: "",
@@ -234,7 +205,6 @@ export default function Inventory() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          // @ts-expect-error: types aren't imported currently from backend
           productId: selectedProduct.productId,
           quantity: parseFloat(formData.quantity),
           notes: formData.notes,
@@ -261,8 +231,7 @@ export default function Inventory() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          // @ts-expect-error: types aren't imported currently from backend
-          productId: selectedProduct.productId,
+          productId: selectedProduct?.productId,
           quantity: parseFloat(formData.quantity),
           referenceId: formData.referenceId,
           notes: formData.notes,
@@ -292,8 +261,7 @@ export default function Inventory() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          // @ts-expect-error: types aren't imported currently from backend
-          productId: selectedProduct.productId,
+          productId: selectedProduct?.productId,
           newQuantity: parseFloat(formData.quantity),
           notes: formData.notes,
         }),
@@ -834,7 +802,7 @@ export default function Inventory() {
               className="bg-rose-600 hover:bg-rose-700 text-white"
               onClick={() => {
                 const id = selectedProduct?.productId ?? selectedProduct?.id;
-                if (id) handleDeleteProduct(Number(id));
+                if (id) handleDeleteProduct(String(id));
               }}
             >
               Delete
