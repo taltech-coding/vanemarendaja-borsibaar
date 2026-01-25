@@ -514,22 +514,22 @@ export default function Inventory() {
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="text-lg font-semibold text-gray-300">
-                            {parseFloat(String(item.basePrice)).toFixed(2)}€
+                            {item.basePrice?.toFixed(2)}€
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="text-lg text-gray-300">
-                            {isNaN(parseFloat(String(item.minPrice))) ? "--" : parseFloat(String(item.minPrice)).toFixed(2)}€
+                            {isNaN(item.minPrice) ? "--" : item.minPrice?.toFixed(2)}€
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="text-lg text-gray-300">
-                            {isNaN(parseFloat(String(item.maxPrice))) ? "--" : parseFloat(String(item.maxPrice)).toFixed(2)}€
+                            {isNaN(item.maxPrice) ? "--" : item.maxPrice?.toFixed(2)}€
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="text-lg font-semibold text-gray-300">
-                            {parseFloat(String(item.quantity)).toFixed(2)}
+                            {item.quantity?.toFixed(2)}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center">
