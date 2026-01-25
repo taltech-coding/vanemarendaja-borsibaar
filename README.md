@@ -95,14 +95,14 @@ POSTGRES_DB=
 POSTGRES_USER=
 POSTGRES_PASSWORD=
 
-SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/{pane siia POSTGRES_DB nimi}
+SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/borsibaar
 SPRING_DATASOURCE_USERNAME=
 SPRING_DATASOURCE_PASSWORD=
 
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-JWT_SECRET="" # Generate: openssl rand -base64 32 (Run this command to get secure 256-bit key)
+JWT_SECRET=change_me_to_a_random_32_byte_base64_secret # Generate: openssl rand -base64 32 (Run this command to get secure 256-bit key)
 ```
 
 ## Sample Spring configuration (application.properties)
