@@ -46,7 +46,7 @@ cd frontend && npm run lint
 
 ```bash
 # Start full development environment (DB and backend)
-docker compose up
+docker compose up --build
 ```
 
 ## Key Backend Architecture
@@ -95,14 +95,14 @@ POSTGRES_DB=
 POSTGRES_USER=
 POSTGRES_PASSWORD=
 
-SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/{pane siia POSTGRES_DB nimi}
+SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/borsibaar
 SPRING_DATASOURCE_USERNAME=
 SPRING_DATASOURCE_PASSWORD=
 
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-JWT_SECRET="" # openssl rand -base64 32
+JWT_SECRET=change_me_to_a_random_32_byte_base64_secret # Generate: openssl rand -base64 32 (Run this command to get secure 256-bit key)
 ```
 
 ## Sample Spring configuration (application.properties)
@@ -194,4 +194,4 @@ server.forward-headers-strategy=framework
 - **Typing & shared contracts between frontend and backend**
   _Modules: `frontend/app/**`, `frontend/utils/**`, backend DTO packages_
   - TypeScript types are currently hand‑written and can drift out of sync with backend DTOs; there is no code generation or shared contract layer.
-  - Introducing generated types from OpenAPI / SpringDoc, or a shared package for DTO interfaces, would reduce duplication and runtime bugs.
+  - Introducing generated types from OpenAPI / SpringDoc, or a shared package for DTO interfaces, would reduce duplication and runtime bugs!
