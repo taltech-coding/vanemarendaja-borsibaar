@@ -46,7 +46,7 @@ cd frontend && npm run lint
 
 ```bash
 # Start full development environment (DB and backend)
-docker compose up
+docker compose up --build
 ```
 
 ## Key Backend Architecture
