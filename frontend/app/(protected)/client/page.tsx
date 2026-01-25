@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Chart from "./Chart";
 import Image from "next/image";
+import { CurrentUser } from "./types";
 
 type Category = { id: number; name: string; organizationId?: number };
 export type InvDto = {
@@ -35,6 +36,7 @@ const sponsors = [
 
 export default function ClientProductsByCategory() {
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [cats, setCats] = useState<Category[]>([]);
   const [groups, setGroups] = useState<Record<string, InvDto[]>>({});
   const [loading, setLoading] = useState(false);
@@ -46,6 +48,12 @@ export default function ClientProductsByCategory() {
     const load = async () => {
       setLoading(true);
       try {
+        const userResponse = await fetch("/api/backend/account");
+        if (userResponse.ok) {
+          const userData = await userResponse.json();
+          if (alive) setCurrentUser(userData);
+        }
+
         const organizationId = 2;
 
         const cRes = await fetch(
@@ -112,12 +120,14 @@ export default function ClientProductsByCategory() {
 
   return (
     <div className="w-full bg-[#141224] text-white px-4 py-4 flex items-stretch justify-center flex flex-col gap-4">
+      {(currentUser &&
           <button
               onClick={() => router.push("/dashboard")}
               className="self-start px-4 py-2 bg-gradient-to-b from-purple-400 to-fuchsia-400 rounded-full"
           >
             ← Back to Dashboard
           </button>
+      )}
       <div className="flex flex-row gap-4">
         {err && (
           <div className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-3 text-sm text-red-200">
