@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Chart from "./Chart";
 import Image from "next/image";
 
@@ -33,6 +34,7 @@ const sponsors = [
 ];
 
 export default function ClientProductsByCategory() {
+  const router = useRouter();
   const [cats, setCats] = useState<Category[]>([]);
   const [groups, setGroups] = useState<Record<string, InvDto[]>>({});
   const [loading, setLoading] = useState(false);
@@ -110,6 +112,12 @@ export default function ClientProductsByCategory() {
 
   return (
     <div className="w-full bg-[#141224] text-white px-4 py-4 flex items-stretch justify-center flex flex-col gap-4">
+          <button
+              onClick={() => router.push("/dashboard")}
+              className="self-start px-4 py-2 bg-gradient-to-b from-purple-400 to-fuchsia-400 rounded-full"
+          >
+            ← Back to Dashboard
+          </button>
       <div className="flex flex-row gap-4">
         {err && (
           <div className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-3 text-sm text-red-200">
