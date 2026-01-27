@@ -11,6 +11,7 @@ Börsibaar is a full-stack web application with a Spring Boot backend and Next.j
 * **Database**: PostgreSQL with Liquibase migrations
 * **Containerization**: Docker for development environment
 
+
 ## Development Commands
 
 ### Backend (Spring Boot)
