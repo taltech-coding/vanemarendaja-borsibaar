@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,7 +50,7 @@ public class BarStationService {
         boolean nameExists = existingStations.stream()
                 .anyMatch(s -> s.getName().equalsIgnoreCase(request.name()));
         if (nameExists) {
-            throw new DuplicateResourceException("A bar station with this name already exists");
+            throw new DuplicateResourceException("Bar station with this name already exists");
         }
 
         BarStation station = BarStation.builder()
@@ -65,6 +66,7 @@ public class BarStationService {
             station.setUsers(users);
         }
 
+        Objects.requireNonNull(station, "Failed to save bar station");
         BarStation savedStation = barStationRepository.save(station);
         return barStationMapper.toResponseDto(savedStation);
     }
@@ -79,7 +81,7 @@ public class BarStationService {
         boolean nameExists = existingStations.stream()
                 .anyMatch(s -> !s.getId().equals(stationId) && s.getName().equalsIgnoreCase(request.name()));
         if (nameExists) {
-            throw new DuplicateResourceException("A bar station with this name already exists");
+            throw new DuplicateResourceException("Bar station with this name already exists");
         }
 
         station.setName(request.name());
@@ -103,7 +105,7 @@ public class BarStationService {
             }
         }
 
-        BarStation updatedStation = barStationRepository.save(station);
+        BarStation updatedStation = Objects.requireNonNull(barStationRepository.save(station), "Failed to update bar station");
         return barStationMapper.toResponseDto(updatedStation);
     }
 
@@ -111,16 +113,21 @@ public class BarStationService {
     public void deleteStation(Long organizationId, Long stationId) {
         BarStation station = barStationRepository.findByOrganizationIdAndId(organizationId, stationId)
                 .orElseThrow(() -> new NotFoundException("Bar station not found"));
+
         barStationRepository.delete(station);
     }
 
     @Transactional(readOnly = true)
     public List<BarStationResponseDto> getUserStations(UUID userId, Long organizationId) {
+        if (userId == null) {
+            throw new BadRequestException("User ID cannot be null");
+        }
+
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User was not found"));
 
         if (!user.getOrganizationId().equals(organizationId)) {
-            throw new BadRequestException("User does not belong to this organization");
+            throw new BadRequestException("User " + userId + "Sdoes not belong to this organization");
         }
 
         List<BarStation> userStations = user.getBarStations().stream().toList();
@@ -130,6 +137,15 @@ public class BarStationService {
     private Set<User> assignUsersToStation(Long organizationId, List<UUID> userIds, BarStation station) {
         Set<User> users = new HashSet<>();
         for (UUID userId : userIds) {
+
+            // When user missing
+            // Then skip
+            // Otherwise continue
+            if (userId == null) {
+                log.error("User ID is null, skipping user assignment");
+                continue;
+            }
+
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new NotFoundException("User not found: " + userId));
 
