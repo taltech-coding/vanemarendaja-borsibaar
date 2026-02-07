@@ -9,11 +9,13 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      SSH_USER: ${{ secrets.SSH_USER }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
       SERVER_IP: ${{ secrets.SERVER_IP }}
-      DEPLOY_PATH: ~/studentbar-pos-deploy
+      APP_PATH: ${{ secrets.APP_PATH }}
       ENV_PRODUCTION_FILE: ${{ secrets.ENV_PRODUCTION_FILE }}
+      CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
+      DOMAIN: ${{ secrets.DOMAIN }}
       DOCKER_COMPOSE_FILE: docker-compose.prod.yaml
 
     steps:
@@ -26,9 +28,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Build backend
+      - name: Build and test backend
         working-directory: backend
-        run: ./mvnw clean package -DskipTests
+        run: ./mvnw clean package
 
       - name: Set up Node 20
         uses: actions/setup-node@v4
@@ -38,6 +40,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint
 
       - name: Build frontend
         working-directory: frontend
@@ -65,27 +71,22 @@ jobs:
             frontend/Dockerfile \
             .env.production
 
-      - name: Install sshpass and openssh-client
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y sshpass openssh-client
-
       - name: Copy deployment package to server
         run: |
           scp -i ~/.ssh/id_rsa \
             -o StrictHostKeyChecking=yes \
             deployment.tar.gz \
-            "$SSH_USER@$SERVER_IP:/tmp/"
+            "$SERVER_USER@$SERVER_IP:/tmp/"
 
       - name: Deploy on server
         run: |
           ssh -i ~/.ssh/id_rsa \
             -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SERVER_IP" << EOF
+            "$SERVER_USER@$SERVER_IP" << EOF
           set -e
 
-          mkdir -p $DEPLOY_PATH
-          cd $DEPLOY_PATH
+          mkdir -p $APP_PATH
+          cd $APP_PATH
 
           # Extract deployment package
           tar xzf /tmp/deployment.tar.gz
@@ -108,12 +109,83 @@ jobs:
           # docker builder prune -af || true
           # docker image prune -af || true
 
-          # Stop existing containers
-          docker compose -f "$DOCKER_COMPOSE_FILE" down
+          # Stop and remove existing containers gracefully
+          docker compose -f "$DOCKER_COMPOSE_FILE" down --remove-orphans --timeout 15
+          
+          # Verify containers are gone
+          project_name="borsibaar"
+          if docker ps -a --filter "label=com.docker.compose.project=$project_name" --format '{{.Names}}' | grep .; then
+            echo "ERROR: Containers still exist after graceful shutdown"
+            docker ps -a --filter "label=com.docker.compose.project=$project_name" --format 'table {{.Names}}\t{{.Status}}'
+            exit 1
+          fi
 
-          # Rebuild and start containers
-          docker compose -f "$DOCKER_COMPOSE_FILE" build --no-cache
-          docker compose -f "$DOCKER_COMPOSE_FILE" up -d
+          # Check if SSL certificates exist
+          if [ ! -f "./certbot/conf/live/$DOMAIN/fullchain.pem" ]; then
+            echo "SSL certificates not found. Starting with HTTP-only configuration..."
+            
+            # Disable HTTPS config and enable HTTP-only config
+            mv nginx/conf.d/borsibaar-https.conf nginx/conf.d/borsibaar-https.conf.disabled 2>/dev/null || true
+            mv nginx/conf.d/borsibaar-http-only.conf.disabled nginx/conf.d/borsibaar-http-only.conf 2>/dev/null || true
+            
+            # Rebuild and start containers
+            docker compose -f "$DOCKER_COMPOSE_FILE" build --no-cache
+            docker compose -f "$DOCKER_COMPOSE_FILE" up -d
+            
+            # Wait for nginx to be ready with timeout
+            echo "Waiting for nginx to be ready..."
+            TIMEOUT=30
+            ELAPSED=0
+            until docker compose -f "$DOCKER_COMPOSE_FILE" exec -T nginx test -f /var/run/nginx.pid 2>/dev/null; do
+              if [ $ELAPSED -ge $TIMEOUT ]; then
+                echo "ERROR: Nginx failed to start within ${TIMEOUT}s"
+                docker compose -f "$DOCKER_COMPOSE_FILE" logs nginx
+                exit 1
+              fi
+              echo "Waiting for nginx... (${ELAPSED}s/${TIMEOUT}s)"
+              sleep 2
+              ELAPSED=$((ELAPSED + 2))
+            done
+            echo "Nginx is ready!"
+            
+            # Generate SSL certificates (or use existing if valid)
+            echo "Generating SSL certificates..."
+            docker compose -f "$DOCKER_COMPOSE_FILE" run --rm --entrypoint certbot certbot certonly \
+              --webroot \
+              --webroot-path=/var/www/certbot \
+              --email $CERTBOT_EMAIL \
+              --agree-tos \
+              --no-eff-email \
+              --non-interactive \
+              --keep-until-expiring \
+              -d $DOMAIN
+            
+            # Start certbot renewal service
+            docker compose -f "$DOCKER_COMPOSE_FILE" --profile renewal up -d certbot
+            
+            # Switch to HTTPS configuration
+            echo "Switching to HTTPS configuration..."
+            mv nginx/conf.d/borsibaar-http-only.conf nginx/conf.d/borsibaar-http-only.conf.disabled
+            mv nginx/conf.d/borsibaar-https.conf.disabled nginx/conf.d/borsibaar-https.conf
+            
+            # Reload nginx to apply HTTPS configuration
+            docker compose -f "$DOCKER_COMPOSE_FILE" exec -T nginx nginx -s reload
+            
+            echo "SSL certificates generated and HTTPS enabled!"
+          else
+            echo "SSL certificates found. Starting with HTTPS configuration..."
+            
+            # Ensure HTTPS config is enabled
+            mv nginx/conf.d/borsibaar-http-only.conf nginx/conf.d/borsibaar-http-only.conf.disabled 2>/dev/null || true
+            mv nginx/conf.d/borsibaar-https.conf.disabled nginx/conf.d/borsibaar-https.conf 2>/dev/null || true
+            
+            # Rebuild and start containers
+            docker compose -f "$DOCKER_COMPOSE_FILE" build --no-cache
+            docker compose -f "$DOCKER_COMPOSE_FILE" up -d
+            
+            # Start certbot renewal service
+            docker compose -f "$DOCKER_COMPOSE_FILE" --profile renewal up -d certbot
+          fi
 
           # Clean up old images
           # docker image prune -f
